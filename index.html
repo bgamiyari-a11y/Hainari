@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAINARI | Refined Minimalism</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ivory: #F7F3EE;
+            --charcoal: #1C1C1C;
+            --dusty-rose: #C4A69D;
+            --olive: #4A4A35;
+            --gold: #B8975A;
+            --muted: rgba(28, 28, 28, 0.5);
+            --white: #FFFFFF;
+            --transition: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            --spacing: 4px;
+        }
+
+        /* Reset */
+        *, *::before, *::after { box-sizing: border-box; }
+        body, h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+        ul[role='list'], ol[role='list'] { list-style: none; }
+        html:focus-within { scroll-behavior: smooth; }
+        body {
+            min-height: 100vh;
+            text-rendering: optimizeSpeed;
+            line-height: 1.5;
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--ivory);
+            color: var(--charcoal);
+            overflow-x: hidden;
+            cursor: none;
+        }
+        a:not([class]) { text-decoration-skip-ink: auto; }
+        img, picture { max-width: 100%; display: block; }
+        input, button, textarea, select { font: inherit; }
+        @media (prefers-reduced-motion: reduce) {
+            html:focus-within { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Global Systems */
+        .custom-cursor {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--charcoal);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s ease;
+            transform: translate(-50%, -50%);
+        }
+        .custom-cursor.shrink { transform: translate(-50%, -50%) scale(0.5); background: var(--charcoal); }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--gold);
+            z-index: 10000;
+        }
+
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s var(--transition), transform 0.8s var(--transition); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: background 0.4s ease, padding 0.4s ease;
+        }
+        nav.scrolled { background: var(--ivory); padding: 1rem 4rem; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; letter-spacing: 0.3em; text-transform: uppercase; text-decoration: none; color: inherit; }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: inherit; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; position: relative; padding-bottom: 4px; }
+        .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--gold); transition: width 0.3s ease; }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+        .nav-icons { display: flex; gap: 1.5rem; align-items: center; }
+        .nav-icons svg { width: 20px; height: 20px; cursor: pointer; }
+
+        /* Announcement Bar */
+        #announcement-bar {
+            background: var(--charcoal);
+            color: var(--ivory);
+            text-align: center;
+            padding: 8px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1001;
+        }
+
+        /* Routing */
+        .page { display: none; min-height: 100vh; padding-top: 100px; }
+        .page.active { display: block; animation: fadeIn 0.8s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Sections Placeholder */
+        section { padding: 4rem; }
+        h1, h2 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
+
+    </style>
+</head>
+<body>
+    <div id="announcement-bar">Free shipping over ₹4999</div>
+    <div id="scroll-progress"></div>
+    <div class="custom-cursor" id="cursor"></div>
+
+    <nav id="main-nav">
+        <a href="#home" class="logo">HAINARI</a>
+        <div class="nav-links">
+            <a href="#shop">Collections</a>
+            <a href="#lookbook">Lookbook</a>
+            <a href="#about">About</a>
+            <a href="#sustainability">Sustainability</a>
+        </div>
+        <div class="nav-icons">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <div style="position: relative;">
+                <svg id="wishlist-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="cursor: pointer;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <span id="wishlist-count" style="position: absolute; top: -5px; right: -8px; background: var(--gold); color: white; font-size: 10px; padding: 2px 5px; border-radius: 50%;">0</span>
+            </div>
+            <div style="position: relative;">
+                <svg id="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                <span id="cart-count" style="position: absolute; top: -5px; right: -8px; background: var(--gold); color: white; font-size: 10px; padding: 2px 5px; border-radius: 50%;">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div id="home" class="page active">
+            <!-- Hero -->
+            <section id="hero" style="display: flex; height: 100vh; padding: 0; overflow: hidden;">
+                <div style="flex: 0 0 55%; position: relative; overflow: hidden;">
+                    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80" alt="Autumn Edit" style="width: 100%; height: 100%; object-fit: cover; animation: kenBurns 20s infinite alternate;">
+                </div>
+                <div style="flex: 1; background: var(--ivory); display: flex; flex-direction: column; justify-content: center; padding: 0 5rem;">
+                    <span class="reveal" style="color: var(--gold); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3em; margin-bottom: 1rem; display: block;">New Season</span>
+                    <h1 class="reveal" style="font-size: 6rem; line-height: 0.9; margin-bottom: 2rem;">The Autumn<br>Edit 2026</h1>
+                    <p class="reveal" style="font-size: 1rem; color: var(--muted); margin-bottom: 3rem; max-width: 400px;">A collection defined by refined silhouettes, premium craftsmanship, and a quiet confidence.</p>
+                    <div class="reveal" style="display: flex; gap: 1.5rem;">
+                        <a href="#shop" class="btn-primary">Shop Now</a>
+                        <a href="#lookbook" class="btn-ghost">View Lookbook</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Collections Grid -->
+            <section id="collections" class="reveal">
+                <h2 style="font-size: 3rem; margin-bottom: 3rem; text-align: center;">Collections</h2>
+                <div class="collections-grid">
+                    <div class="col-card tall">
+                        <img src="https://images.unsplash.com/photo-1539109132382-381bb3f1c2b3?auto=format&fit=crop&w=800&q=80" alt="Linen Edit">
+                        <div class="overlay"><span>The Linen Edit</span><p>Explore →</p></div>
+                    </div>
+                    <div class="col-card">
+                        <img src="https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=800&q=80" alt="Workwear">
+                        <div class="overlay"><span>Workwear Essentials</span><p>Explore →</p></div>
+                    </div>
+                    <div class="col-card">
+                        <img src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=800&q=80" alt="Weekend">
+                        <div class="overlay"><span>Weekend Casual</span><p>Explore →</p></div>
+                    </div>
+                    <div class="col-card wide">
+                        <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1200&q=80" alt="Statement">
+                        <div class="overlay"><span>Statement Pieces</span><p>Explore →</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Product Strip -->
+            <section id="featured" class="reveal">
+                <h2 style="font-size: 2.5rem; margin-bottom: 2rem;">Featured Pieces</h2>
+                <div class="product-strip" id="product-strip">
+                    <!-- Product Cards -->
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=500&q=80" alt="Coat" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=500&q=80" alt="Coat Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                            <div class="size-pills"><span>XS</span><span>S</span><span>M</span><span>L</span></div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Wool Blend Overcoat</p>
+                            <p class="price">₹12,499</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Wool Blend Overcoat', 12499, 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=500&q=80" alt="Shirt" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=500&q=80" alt="Shirt Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                            <div class="size-pills"><span>S</span><span>M</span><span>L</span></div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Silk Button-Down</p>
+                            <p class="price">₹6,899</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Silk Button-Down', 6899, 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=500&q=80" alt="Trousers" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1584305116359-ef81daaf4fd9?auto=format&fit=crop&w=500&q=80" alt="Trousers Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                            <div class="size-pills"><span>28</span><span>30</span><span>32</span></div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Tailored Trousers</p>
+                            <p class="price">₹5,499</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Tailored Trousers', 5499, 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=500&q=80" alt="Knit" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1614676471928-2ed0ad1061a4?auto=format&fit=crop&w=500&q=80" alt="Knit Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                            <div class="size-pills"><span>S</span><span>M</span><span>L</span></div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Cashmere Sweater</p>
+                            <p class="price">₹9,999</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Cashmere Sweater', 9999, 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Brand Promise Bar -->
+            <section id="promise" class="reveal" style="background: var(--charcoal); color: var(--ivory); display: flex; justify-content: space-around; padding: 4rem 2rem;">
+                <div class="promise-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 40px; margin-bottom: 1rem;"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+                    <p style="font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;">Organic Cotton</p>
+                </div>
+                <div class="promise-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 40px; margin-bottom: 1rem;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <p style="font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;">Carbon Neutral</p>
+                </div>
+                <div class="promise-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 40px; margin-bottom: 1rem;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <p style="font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;">Fair Trade</p>
+                </div>
+                <div class="promise-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 40px; margin-bottom: 1rem;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    <p style="font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;">Recycled Packaging</p>
+                </div>
+            </section>
+        </div>
+        <div id="shop" class="page">
+            <section style="padding-top: 8rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem;">
+                    <h1 style="font-size: 4rem;">Shop All</h1>
+                    <div style="display: flex; gap: 2rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em;">
+                        <span style="cursor: pointer; border-bottom: 1px solid var(--charcoal);">All</span>
+                        <span style="cursor: pointer; opacity: 0.5;">Coats</span>
+                        <span style="cursor: pointer; opacity: 0.5;">Knitwear</span>
+                        <span style="cursor: pointer; opacity: 0.5;">Dresses</span>
+                        <span style="cursor: pointer; opacity: 0.5;">Accessories</span>
+                    </div>
+                </div>
+                <div class="shop-grid">
+                    <!-- Repeated Product Cards for Shop -->
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=500&q=80" alt="Coat" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=500&q=80" alt="Coat Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Wool Blend Overcoat</p>
+                            <p class="price">₹12,499</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Wool Blend Overcoat', 12499, 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=500&q=80" alt="Shirt" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=500&q=80" alt="Shirt Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Silk Button-Down</p>
+                            <p class="price">₹6,899</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Silk Button-Down', 6899, 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=500&q=80" alt="Trousers" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1584305116359-ef81daaf4fd9?auto=format&fit=crop&w=500&q=80" alt="Trousers Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Tailored Trousers</p>
+                            <p class="price">₹5,499</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Tailored Trousers', 5499, 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=500&q=80" alt="Knit" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1614676471928-2ed0ad1061a4?auto=format&fit=crop&w=500&q=80" alt="Knit Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Cashmere Sweater</p>
+                            <p class="price">₹9,999</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Cashmere Sweater', 9999, 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=500&q=80" alt="Dress" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1539008835657-9e8e968000a7?auto=format&fit=crop&w=500&q=80" alt="Dress Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Midi Wrap Dress</p>
+                            <p class="price">₹8,299</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Midi Wrap Dress', 8299, 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="img-wrap">
+                            <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=500&q=80" alt="Shoes" class="main-img">
+                            <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=500&q=80" alt="Shoes Hover" class="hover-img">
+                            <div class="wishlist-toggle">♡</div>
+                        </div>
+                        <div class="info">
+                            <p class="name">Leather Loafers</p>
+                            <p class="price">₹7,499</p>
+                            <button class="btn-ghost" style="font-size: 0.6rem; margin-top: 0.5rem; padding: 0.5rem 1rem;" onclick="addToCart('Leather Loafers', 7499, 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div id="lookbook" class="page">
+            <section style="padding-top: 8rem;">
+                <h1 style="font-size: 4rem; margin-bottom: 4rem; text-align: center;">Lookbook — 01</h1>
+                <div class="lookbook-grid">
+                    <div class="lookbook-item reveal">
+                        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80" alt="Look 1">
+                        <div class="look-info"><span>Look 01</span><p>The Minimalist Uniform</p></div>
+                    </div>
+                    <div class="lookbook-item reveal" style="margin-top: 10rem;">
+                        <img src="https://images.unsplash.com/photo-1539109132382-381bb3f1c2b3?auto=format&fit=crop&w=800&q=80" alt="Look 2">
+                        <div class="look-info"><span>Look 02</span><p>Textured Layers</p></div>
+                    </div>
+                    <div class="lookbook-item reveal">
+                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80" alt="Look 3">
+                        <div class="look-info"><span>Look 03</span><p>Evening Refinement</p></div>
+                    </div>
+                    <div class="lookbook-item reveal" style="margin-top: -5rem;">
+                        <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80" alt="Look 4">
+                        <div class="look-info"><span>Look 04</span><p>The Statement Silhouette</p></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div id="about" class="page">
+            <section style="padding-top: 8rem; max-width: 800px; margin: 0 auto; text-align: center;">
+                <h1 style="font-size: 4rem; margin-bottom: 3rem;">Our Story</h1>
+                <p style="font-size: 1.2rem; line-height: 1.8; color: var(--muted); margin-bottom: 4rem;">
+                    Hainari was born from a desire to create a wardrobe that transcends seasons. We believe in the beauty of simplicity, the power of premium materials, and the importance of ethical craftsmanship.
+                </p>
+                <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1200&q=80" alt="Atelier" style="width: 100%; height: 500px; object-fit: cover; margin-bottom: 4rem;" class="reveal">
+                
+                <h2 style="font-size: 2.5rem; margin-bottom: 2rem;">Sustainability</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; text-align: left;" class="reveal">
+                    <div>
+                        <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Ethical Sourcing</h3>
+                        <p style="color: var(--muted); line-height: 1.6;">We partner with family-owned mills in Italy and Japan that prioritize fair wages and environmental stewardship.</p>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Circular Design</h3>
+                        <p style="color: var(--muted); line-height: 1.6;">Our pieces are designed for longevity. We offer a lifetime repair service to ensure your Hainari garments stay in your wardrobe for years.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="product-detail" class="page">
+            <section style="padding-top: 8rem; display: grid; grid-template-columns: 1.2fr 1fr; gap: 5rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80" alt="Detail 1" style="width: 100%; height: 600px; object-fit: cover;">
+                    <img src="https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80" alt="Detail 2" style="width: 100%; height: 600px; object-fit: cover;">
+                    <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80" alt="Detail 3" style="width: 100%; height: 600px; object-fit: cover; grid-column: span 2;">
+                </div>
+                <div style="padding-top: 2rem;">
+                    <span style="color: var(--gold); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em;">Outerwear</span>
+                    <h1 style="font-size: 3rem; margin: 1rem 0;">Wool Blend Overcoat</h1>
+                    <p style="font-size: 1.5rem; margin-bottom: 2rem;">₹12,499</p>
+                    <p style="color: var(--muted); line-height: 1.8; margin-bottom: 3rem;">A timeless overcoat crafted from a premium wool blend. Featuring a relaxed silhouette, notched lapels, and deep welt pockets. Designed for effortless layering.</p>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <p style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem;">Select Size</p>
+                        <div style="display: flex; gap: 1rem;">
+                            <span class="size-pill-large">XS</span>
+                            <span class="size-pill-large active">S</span>
+                            <span class="size-pill-large">M</span>
+                            <span class="size-pill-large">L</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" style="width: 100%; margin-bottom: 2rem;" onclick="addToCart('Wool Blend Overcoat', 12499, 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=100&q=80')">Add to Cart</button>
+                    
+                    <div style="border-top: 1px solid rgba(28,28,28,0.1); padding-top: 2rem;">
+                        <details style="margin-bottom: 1rem; cursor: pointer;">
+                            <summary style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; list-style: none; display: flex; justify-content: space-between;">Details <span>+</span></summary>
+                            <p style="padding-top: 1rem; color: var(--muted); font-size: 0.9rem;">70% Wool, 30% Polyamide. Lining: 100% Viscose. Dry clean only.</p>
+                        </details>
+                        <details style="margin-bottom: 1rem; cursor: pointer;">
+                            <summary style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; list-style: none; display: flex; justify-content: space-between;">Shipping & Returns <span>+</span></summary>
+                            <p style="padding-top: 1rem; color: var(--muted); font-size: 0.9rem;">Free standard shipping on orders over ₹4999. Returns accepted within 14 days.</p>
+                        </details>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="checkout" class="page">
+            <section style="padding-top: 8rem; max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr; gap: 5rem;">
+                <div>
+                    <h1 style="font-size: 2.5rem; margin-bottom: 3rem;">Checkout</h1>
+                    <form id="checkout-form" style="display: flex; flex-direction: column; gap: 2rem;">
+                        <div>
+                            <h3 style="font-size: 1rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem;">Shipping Address</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                                <input type="text" placeholder="First Name" required style="padding: 1rem; border: 1px solid rgba(28,28,28,0.1); background: var(--ivory);">
+                                <input type="text" placeholder="Last Name" required style="padding: 1rem; border: 1px solid rgba(28,28,28,0.1); background: var(--ivory);">
+                            </div>
+                            <input type="text" placeholder="Address" required style="width: 100%; padding: 1rem; border: 1px solid rgba(28,28,28,0.1); background: var(--ivory); margin-bottom: 1rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                                <input type="text" placeholder="City" required style="padding: 1rem; border: 1px solid rgba(28,28,28,0.1); background: var(--ivory);">
+                                <input type="text" placeholder="State" required style="padding: 1rem; border: 1px solid rgba(28,28,28,0.1); background: var(--ivory);">
+                                <input type="text" placeholder="PIN Code" required style="padding: 1rem; border: 1px solid rgba(28,28,28,0.1); background: var(--ivory);">
+                            </div>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem;">Payment</h3>
+                            <input type="text" placeholder="Card Number" required style="width: 100%; padding: 1rem; border: 1px solid rgba(28,28,28,0.1); background: var(--ivory); margin-bottom: 1rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" placeholder="MM/YY" required style="padding: 1rem; border: 1px solid rgba(28,28,28,0.1); background: var(--ivory);">
+                                <input type="text" placeholder="CVV" required style="padding: 1rem; border: 1px solid rgba(28,28,28,0.1); background: var(--ivory);">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 2rem;">Place Order</button>
+                    </form>
+                </div>
+                <div style="background: rgba(28,28,28,0.03); padding: 3rem; height: fit-content;">
+                    <h3 style="font-size: 1rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2rem;">Order Summary</h3>
+                    <div id="checkout-summary">
+                        <!-- Summary Items -->
+                        <p style="color: var(--muted);">Your cart is empty.</p>
+                    </div>
+                    <div style="border-top: 1px solid rgba(28,28,28,0.1); margin-top: 2rem; padding-top: 2rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <span>Subtotal</span>
+                            <span id="checkout-subtotal">₹0</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <span>Shipping</span>
+                            <span>Free</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 500; margin-top: 2rem;">
+                            <span>Total</span>
+                            <span id="checkout-total">₹0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="wishlist-sidebar" class="cart-sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 2rem; border-bottom: 1px solid rgba(28,28,28,0.1);">
+            <h2 style="font-size: 1.5rem;">Wishlist (0)</h2>
+            <span id="close-wishlist" style="cursor: pointer; font-size: 1.5rem;">✕</span>
+        </div>
+        <div id="wishlist-items" style="flex: 1; padding: 2rem; overflow-y: auto;">
+            <p style="text-align: center; color: var(--muted); margin-top: 4rem;">Your wishlist is empty.</p>
+        </div>
+    </div>
+
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 2rem; border-bottom: 1px solid rgba(28,28,28,0.1);">
+            <h2 style="font-size: 1.5rem;">Cart (0)</h2>
+            <span id="close-cart" style="cursor: pointer; font-size: 1.5rem;">✕</span>
+        </div>
+        <div id="cart-items" style="flex: 1; padding: 2rem; overflow-y: auto;">
+            <!-- Cart Items -->
+            <p style="text-align: center; color: var(--muted); margin-top: 4rem;">Your cart is empty.</p>
+        </div>
+        <div style="padding: 2rem; border-top: 1px solid rgba(28,28,28,0.1); background: var(--ivory);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 2rem;">
+                <span>Subtotal</span>
+                <span id="cart-total">₹0</span>
+            </div>
+            <a href="#checkout" class="btn-primary" style="width: 100%; text-align: center; display: block;">Checkout</a>
+        </div>
+    </div>
+
+    <div id="success-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(28,28,28,0.8); z-index: 2000; justify-content: center; align-items: center;">
+        <div style="background: var(--ivory); padding: 4rem; text-align: center; max-width: 500px; width: 90%;">
+            <h2 style="font-size: 2rem; margin-bottom: 1.5rem;">Order Placed</h2>
+            <p style="color: var(--muted); margin-bottom: 2rem;">Thank you for your purchase. Your order has been successfully placed and is being processed.</p>
+            <button onclick="document.getElementById('success-modal').style.display = 'none'" class="btn-primary" style="width: 100%;">Continue Shopping</button>
+        </div>
+    </div>
+
+    <footer style="background: var(--ivory); padding: 8rem 5rem 4rem; border-top: 1px solid rgba(28,28,28,0.1);">
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 8rem;">
+            <div>
+                <h2 style="font-size: 2rem; margin-bottom: 2rem;">Hainari</h2>
+                <p style="color: var(--muted); line-height: 1.6; max-width: 300px;">Refined minimalism for the contemporary wardrobe. Designed in London, crafted globally.</p>
+            </div>
+            <div>
+                <h4 style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 2rem;">Shop</h4>
+                <ul style="list-style: none; display: flex; flex-direction: column; gap: 1rem; color: var(--muted);">
+                    <li><a href="#shop">All Collections</a></li>
+                    <li><a href="#shop">New Arrivals</a></li>
+                    <li><a href="#shop">Best Sellers</a></li>
+                    <li><a href="#shop">Accessories</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 2rem;">Company</h4>
+                <ul style="list-style: none; display: flex; flex-direction: column; gap: 1rem; color: var(--muted);">
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#about">Sustainability</a></li>
+                    <li><a href="#about">Journal</a></li>
+                    <li><a href="#about">Careers</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 2rem;">Support</h4>
+                <ul style="list-style: none; display: flex; flex-direction: column; gap: 1rem; color: var(--muted);">
+                    <li><a href="#">Shipping</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">Size Guide</a></li>
+                </ul>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 4rem; border-top: 1px solid rgba(28,28,28,0.1); font-size: 0.7rem; color: var(--muted);">
+            <p>© 2026 Hainari. All rights reserved.</p>
+            <div style="display: flex; gap: 2rem;">
+                <span>Instagram</span>
+                <span>Pinterest</span>
+                <span>LinkedIn</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Cursor Logic
+        const cursor = document.getElementById('cursor');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            let distX = mouseX - cursorX;
+            let distY = mouseY - cursorY;
+            cursorX += distX * 0.15;
+            cursorY += distY * 0.15;
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('a, button, .nav-icons svg').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('shrink'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('shrink'));
+        });
+
+        // Scroll Progress
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("scroll-progress").style.width = scrolled + "%";
+
+            const nav = document.getElementById('main-nav');
+            if (window.scrollY > 80) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // Cart Sidebar Logic
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartIcon = document.getElementById('cart-icon');
+        const closeCart = document.getElementById('close-cart');
+
+        if (cartIcon && cartSidebar) {
+            cartIcon.addEventListener('click', () => {
+                cartSidebar.classList.add('active');
+            });
+        }
+
+        if (closeCart && cartSidebar) {
+            closeCart.addEventListener('click', () => {
+                cartSidebar.classList.remove('active');
+            });
+        }
+
+        // Close cart on outside click
+        document.addEventListener('click', (e) => {
+            if (cartSidebar && cartSidebar.classList.contains('active') && !cartSidebar.contains(e.target) && cartIcon && !cartIcon.contains(e.target)) {
+                cartSidebar.classList.remove('active');
+            }
+        });
+
+        // Cart Logic
+        let cart = [];
+
+        function addToCart(name, price, img) {
+            const existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, img, quantity: 1 });
+            }
+            updateCartUI();
+            cartSidebar.classList.add('active');
+        }
+
+        function removeFromCart(name) {
+            cart = cart.filter(item => item.name !== name);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartCount = document.getElementById('cart-count');
+            const checkoutSummary = document.getElementById('checkout-summary');
+            
+            let total = 0;
+            let count = 0;
+
+            if (cart.length === 0) {
+                if (cartItemsContainer) cartItemsContainer.innerHTML = '<p style="text-align: center; color: var(--muted); margin-top: 4rem;">Your cart is empty.</p>';
+                if (checkoutSummary) checkoutSummary.innerHTML = '<p style="color: var(--muted);">Your cart is empty.</p>';
+            } else {
+                if (cartItemsContainer) {
+                    cartItemsContainer.innerHTML = cart.map(item => `
+                        <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                            <img src="${item.img}" style="width: 80px; height: 100px; object-fit: cover;">
+                            <div style="flex: 1;">
+                                <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">${item.name}</p>
+                                <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem;">₹${item.price.toLocaleString()} x ${item.quantity}</p>
+                                <span onclick="removeFromCart('${item.name}')" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; border-bottom: 1px solid var(--charcoal);">Remove</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                if (checkoutSummary) {
+                    checkoutSummary.innerHTML = cart.map(item => `
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 0.9rem;">
+                            <span>${item.name} (x${item.quantity})</span>
+                            <span>₹${(item.price * item.quantity).toLocaleString()}</span>
+                        </div>
+                    `).join('');
+                }
+
+                cart.forEach(item => {
+                    total += item.price * item.quantity;
+                    count += item.quantity;
+                });
+            }
+
+            if (cartCount) cartCount.innerText = count;
+            
+            const cartTotalEl = document.getElementById('cart-total');
+            if (cartTotalEl) cartTotalEl.innerText = `₹${total.toLocaleString()}`;
+            
+            const subtotalEl = document.getElementById('checkout-subtotal');
+            const totalEl = document.getElementById('checkout-total');
+            if (subtotalEl) subtotalEl.innerText = `₹${total.toLocaleString()}`;
+            if (totalEl) totalEl.innerText = `₹${total.toLocaleString()}`;
+        }
+
+        // Routing
+        function handleRoute() {
+            const hash = window.location.hash || '#home';
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+                if ('#' + page.id === hash) page.classList.add('active');
+            });
+            window.scrollTo(0, 0);
+        }
+        window.addEventListener('hashchange', handleRoute);
+        handleRoute();
+
+        // Reveal Animation
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Announcement Bar Rotation
+        const messages = [
+            "Free shipping over ₹4999",
+            "New Arrivals: The Autumn Edit",
+            "Sustainable packaging — always"
+        ];
+        let msgIndex = 0;
+        setInterval(() => {
+            msgIndex = (msgIndex + 1) % messages.length;
+            const bar = document.getElementById('announcement-bar');
+            if (bar) bar.innerText = messages[msgIndex];
+        }, 3000);
+
+        // Checkout Form Logic
+        const checkoutForm = document.getElementById('checkout-form');
+        if (checkoutForm) {
+            checkoutForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const btn = e.target.querySelector('button');
+                const originalText = btn.innerText;
+                btn.innerText = "Processing...";
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    const modal = document.getElementById('success-modal');
+                    if (modal) modal.style.display = 'flex';
+                    cart = [];
+                    updateCartUI();
+                    window.location.hash = '#home';
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                    e.target.reset();
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
